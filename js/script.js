@@ -1,5 +1,8 @@
 // RM Physiotherapy site behaviour
+document.documentElement.classList.add('js');
+
 document.addEventListener('DOMContentLoaded', function () {
+    initReveal();
     initHeader();
     initMobileMenu();
     initTestimonials();
@@ -11,14 +14,14 @@ document.addEventListener('DOMContentLoaded', function () {
     openServiceFromHash();
 });
 
-const MOBILE_BREAKPOINT = 768;
+const MOBILE_BREAKPOINT = 960;
 const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
 function initHeader() {
     const header = document.querySelector('.header');
     if (!header) return;
     window.addEventListener('scroll', function () {
-        header.classList.toggle('scrolled', window.scrollY > 100);
+        header.classList.toggle('scrolled', window.scrollY > 8);
     }, { passive: true });
 }
 
@@ -32,7 +35,15 @@ function initMobileMenu() {
         menu.classList.toggle('active', open);
         document.body.classList.toggle('menu-open', open);
         toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     }
+
+    menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () { if (isMobile()) setOpen(false); });
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menu.classList.contains('active')) { setOpen(false); toggle.focus(); }
+    });
 
     toggle.addEventListener('click', function () {
         setOpen(!menu.classList.contains('active'));
@@ -271,4 +282,20 @@ function initBackToTop() {
     button.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+}
+
+// ---------- Gentle reveal on scroll ----------
+function initReveal() {
+    const items = document.querySelectorAll('.reveal');
+    if (!items.length) return;
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        items.forEach(function (el) { el.classList.add('in'); });
+        return;
+    }
+    const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); });
 }
