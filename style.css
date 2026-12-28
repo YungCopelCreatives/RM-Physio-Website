@@ -9,6 +9,11 @@
 @font-face { font-family: "Red Hat Display"; src: url("fonts/RedHatDisplay-Black.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
 
 :root {
+    --glass: rgba(255, 255, 255, .72);
+    --glass-strong: rgba(255, 255, 255, .95);
+    --glass-edge: rgba(255, 255, 255, .75);
+    --glass-blur: saturate(1.8) blur(20px);
+    --glass-shadow: 0 10px 30px rgba(13, 47, 64, .14), inset 0 1px 0 rgba(255, 255, 255, .7);
     --blue: #155F82;
     --blue-700: #104E6B;
     --ink: #0D2F40;
@@ -144,20 +149,43 @@ small { font-size: .875rem; }
     .mobile-menu-toggle { display: inline-flex; }
     .header-actions { margin-left: auto; }
     .navbar { margin: 0; }
+    /* Floating glass bar. The menu is positioned against the bar itself
+       (backdrop-filter makes it the containing block), so it is sized with
+       max-height instead of top/bottom, which collapsed it to the bar's height. */
+    .header { padding: 10px 12px 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; }
+    .header.scrolled { border-bottom: 0; }
+    .header-inner {
+        position: relative; height: 62px; padding: 0 8px 0 16px; border-radius: 22px;
+        background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+    }
+    .mobile-menu-toggle { background: rgba(255, 255, 255, .55); border-color: rgba(13, 47, 64, .1); }
     .nav-menu {
-        position: fixed; left: 0; right: 0; top: var(--header-h); bottom: 0; z-index: 999;
+        position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 999;
+        max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px);
         flex-direction: column; align-items: stretch; gap: 0;
-        padding: 16px var(--gutter) 40px; background: #fff; overflow-y: auto;
-        opacity: 0; visibility: hidden; transform: translateY(-8px);
+        padding: 8px 20px 20px; overflow-y: auto; overscroll-behavior: contain;
+        background: var(--glass-strong); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-edge); border-radius: 22px; box-shadow: var(--glass-shadow);
+        opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: top center;
         transition: opacity .2s, transform .25s var(--ease), visibility .2s;
     }
     .nav-menu.active { opacity: 1; visibility: visible; transform: none; }
-    .nav-menu .nav-link { font-size: 1.5rem; font-weight: 700; padding: 14px 0; border-radius: 0; border-bottom: 1px solid var(--line); background: none; letter-spacing: -0.01em; }
+    .nav-menu .nav-link { display: flex; font-size: 1.35rem; font-weight: 700; padding: 13px 0; border-radius: 0; border-bottom: 1px solid rgba(13, 47, 64, .1); background: none; letter-spacing: -0.01em; }
     .nav-menu .nav-link[aria-current="page"] { background: none; }
     .nav-mobile-only { display: block; }
     .nav-mobile-only .nav-link { font-size: 1.1rem; color: var(--blue); border-bottom: 0; margin-top: 12px; }
     .nav-mobile-only .btn { width: 100%; margin-top: 12px; }
     body.menu-open { overflow: hidden; }
+    /* frosted scrim behind the open menu */
+    @media (max-height: 700px) {
+        .nav-menu { padding: 4px 18px 14px; }
+        .nav-menu .nav-link { font-size: 1.15rem; padding: 10px 0; }
+        .nav-mobile-only .nav-link { margin-top: 6px; }
+        .nav-mobile-only .btn { margin-top: 6px; min-height: 48px; }
+    }
+    body::before { content: ""; position: fixed; inset: 0; z-index: 990; background: rgba(13, 47, 64, .18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+    body.menu-open::before { opacity: 1; visibility: visible; }
 }
 
 /* ---------- sections ---------- */
@@ -470,8 +498,8 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .back-to-top .ico { transform: rotate(-90deg); }
 .back-to-top.show { opacity: 1; visibility: visible; }
 .mobile-cta { display: none; }
-.cookie-banner { position: fixed; left: 24px; bottom: 24px; z-index: 950; max-width: 420px; padding: 18px 20px; background: var(--ink); color: #fff; border-radius: var(--r-md); box-shadow: 0 18px 40px rgba(0, 0, 0, .25); transform: translateY(140%); transition: transform .4s var(--ease); }
-.cookie-banner.show { transform: none; }
+.cookie-banner { position: fixed; left: 24px; bottom: 24px; z-index: 950; max-width: 420px; padding: 18px 20px; background: var(--ink); color: #fff; border-radius: var(--r-md); box-shadow: 0 18px 40px rgba(0, 0, 0, .25); transform: translateY(calc(100% + 140px)); visibility: hidden; transition: transform .4s var(--ease), visibility 0s linear .4s; }
+.cookie-banner.show { transform: none; visibility: visible; transition: transform .4s var(--ease), visibility 0s; }
 .cookie-text { font-size: .92rem; }
 .cookie-text a { color: var(--green); }
 .cookie-actions { display: flex; gap: 10px; margin-top: 12px; }
@@ -511,7 +539,9 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
     .map-card-tall .map-iframe { min-height: 320px; }
 }
 @media (max-width: 640px) {
-    body { font-size: 16px; padding-bottom: 76px; }
+    body { font-size: 16px; }
+    /* room for the floating booking bar, inside the footer so its colour runs to the bottom */
+    .footer { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
     .btn-row .btn { flex: 1 1 100%; }
     .hero-facts { flex-direction: column; gap: 8px; }
     .service-details { grid-template-columns: minmax(0, 1fr); padding-left: 0; }
@@ -520,12 +550,12 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
     .cond-grid, .contact-actions, .info-cols, .blog-grid, .footer-content { grid-template-columns: minmax(0, 1fr); }
     .cred-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     .whatsapp-float, .back-to-top { display: none; }
-    .mobile-cta { display: flex; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 950; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
-    .mobile-cta .btn { flex: 1; min-height: 50px; }
-    .mobile-cta-icon { width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--blue); }
+    .mobile-cta { display: flex; gap: 8px; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 950; padding: 7px; border-radius: 999px; background: var(--glass); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
+    .mobile-cta .btn { flex: 1; min-height: 50px; box-shadow: 0 6px 16px rgba(21, 95, 130, .3); }
+    .mobile-cta-icon { width: 50px; height: 50px; flex-shrink: 0; border-radius: 50%; border: 1px solid rgba(13, 47, 64, .08); background: rgba(255, 255, 255, .6); display: grid; place-items: center; color: var(--blue); }
     .mobile-cta-icon .ico { width: 22px; height: 22px; }
     body.menu-open .mobile-cta { display: none; }
-    .cookie-banner { left: 12px; right: 12px; bottom: 84px; max-width: none; }
+    .cookie-banner { left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); max-width: none; }
     .footer-top { align-items: flex-start; flex-direction: column; }
 }
 
@@ -539,6 +569,10 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
     body { padding: 0; }
 }
 
+
+/* tap targets: text links get a 44px touch height without changing their look */
+@media (max-width: 960px) { .text-link { min-height: 44px; align-items: center; } }
+@media (max-width: 960px) { .faq-group-title { position: static; } }
 /* ---------- Booking wizard + 3D pain locator ---------- */
 .booking-wizard {
     --pain: #e53935;
