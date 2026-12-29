@@ -564,7 +564,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
     .btn-row .btn { flex: 1 1 100%; }
     .hero-facts { flex-direction: column; gap: 8px; }
     .service-details { grid-template-columns: minmax(0, 1fr); padding-left: 0; }
-    .service-header, .service-row { grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 12px; }
+    .service-header, .service-row { grid-template-columns: 44px minmax(0, 1fr) 36px; gap: 12px; }
     .expand-arrow, .service-row-arrow { width: 36px; height: 36px; }
     .cond-grid, .contact-actions, .info-cols, .blog-grid, .footer-content { grid-template-columns: minmax(0, 1fr); }
     .cred-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -593,6 +593,12 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 @media (max-width: 960px) { .text-link { min-height: 44px; align-items: center; } }
 @media (max-width: 960px) { .faq-group-title { position: static; } }
 .ph-text .btn-row + p { margin-top: 14px; }
+
+/* Service icons (Dec 29): round badge in the number column of service rows and cards. */
+.svc-ico { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(143, 217, 115, .22); color: var(--blue); transition: background-color .2s, color .2s; }
+.svc-ico svg { display: block; }
+.service-row:hover .svc-ico, .service-card.expanded .svc-ico, .service-header:hover .svc-ico { background: var(--green); color: var(--blue); }
+@media (max-width: 640px) { .svc-ico { width: 44px; height: 44px; } .svc-ico svg { width: 25px; height: 25px; } }
 /* ---------- Booking wizard + 3D pain locator ---------- */
 .booking-wizard {
     --pain: #e53935;
