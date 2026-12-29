@@ -599,6 +599,13 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .svc-ico svg { display: block; }
 .service-row:hover .svc-ico, .service-card.expanded .svc-ico, .service-header:hover .svc-ico { background: var(--green); color: var(--blue); }
 @media (max-width: 640px) { .svc-ico { width: 44px; height: 44px; } .svc-ico svg { width: 25px; height: 25px; } }
+
+/* Temošo portrait (Dec 29): rounded photo with the green ring used in the heroes. */
+.meet-photo { position: relative; width: 100%; max-width: 400px; justify-self: center; }
+.meet-photo::before { content: ""; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 14px solid var(--green); right: -9%; bottom: -7%; z-index: 0; }
+.meet-photo img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 28px; box-shadow: 0 24px 48px -24px rgba(13, 62, 86, .45); }
+.founder-card .meet-photo { margin: 0 auto 32px; }
+@media (max-width: 640px) { .meet-photo { max-width: 300px; } .meet-photo::before { border-width: 10px; right: -6%; } }
 /* ---------- Booking wizard + 3D pain locator ---------- */
 .booking-wizard {
     --pain: #e53935;
